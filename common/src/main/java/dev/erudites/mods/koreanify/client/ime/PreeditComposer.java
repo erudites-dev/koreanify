@@ -3,7 +3,7 @@ package dev.erudites.mods.koreanify.client.ime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLKeyboard;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -94,6 +94,6 @@ public final class PreeditComposer {
     }
 
     public static void resetIme() {
-        GLFW.glfwResetPreeditText(Minecraft.getInstance().getWindow().handle());
+        SDLKeyboard.SDL_ClearComposition(Minecraft.getInstance().getWindow().handle());
     }
 }

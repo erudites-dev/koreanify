@@ -4,7 +4,8 @@ import com.mojang.blaze3d.platform.Window;
 import dev.erudites.mods.koreanify.client.KoreanifyClientMod;
 import dev.erudites.mods.koreanify.client.config.KoreanifyConfig;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFWNativeWin32;
+import org.lwjgl.sdl.SDLProperties;
+import org.lwjgl.sdl.SDLVideo;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
@@ -39,7 +40,8 @@ public final class WindowsImeShapeEnforcer {
     }
 
     private static void forceHalfwidth(final Window window) throws Throwable {
-        long hwnd = GLFWNativeWin32.glfwGetWin32Window(window.handle());
+        int properties = SDLVideo.SDL_GetWindowProperties(window.handle());
+        long hwnd = SDLProperties.SDL_GetPointerProperty(properties, SDLVideo.SDL_PROP_WINDOW_WIN32_HWND_POINTER, 0L);
         if (hwnd == 0L) {
             return;
         }
