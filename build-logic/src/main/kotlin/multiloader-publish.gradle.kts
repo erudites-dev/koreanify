@@ -8,35 +8,55 @@ plugins {
 
 val projectProviders = providers
 
-fun envFlag(name: String, default: Boolean): Boolean = projectProviders.environmentVariable(name)
-    .orElse(default.toString())
+fun env(name: String, default: String): String = projectProviders.environmentVariable(name)
+    .orElse(default)
     .get()
-    .toBoolean()
+
+fun envFlag(name: String, default: Boolean): Boolean = env(name, default.toString()).toBoolean()
+
+fun <T> envChoice(name: String, default: String, options: Map<String, T>): T {
+    val value = env(name, default)
+    return options[value] ?: error("Unknown $name: $value")
+}
+
+class LoaderArtifact(
+    val id: String,
+    val displayName: String,
+    val jar: Provider<RegularFile>,
+    val modLoaderIds: List<String>,
+)
+
+fun loaderJar(path: String): Provider<RegularFile> = project(path).tasks.named<Jar>("jar").flatMap { it.archiveFile }
 
 gradle.projectsEvaluated {
     // https://github.com/modmuss50/mod-publish-plugin
     publishMods {
         //dryRun = true
 
-        val changelogEnv = projectProviders.environmentVariable("CHANGELOG_TEXT").orNull
-        changelog = if (!changelogEnv.isNullOrEmpty()) {
-            changelogEnv
-        } else {
+        changelog = env("CHANGELOG_TEXT", "").ifEmpty {
             projectProviders.fileContents(layout.projectDirectory.file("changelog.md")).asText.get()
         }
 
-        val versionType = projectProviders.environmentVariable("VERSION_TYPE").orElse("release").get()
-        type = when (versionType) {
+        type = when (env("VERSION_TYPE", "release")) {
             "alpha" -> ALPHA
             "beta" -> BETA
             else -> STABLE
         }
         val includeSnapshot = envFlag("INCLUDE_SNAPSHOTS", false)
         val publishEnabled = envFlag("PUBLISH_ENABLED", true)
-        val fabricEnabled = envFlag("FABRIC_ARTIFACT", true)
-        val neoforgeEnabled = envFlag("NEOFORGE_ARTIFACT", true)
-        val modrinthEnabled = envFlag("PUBLISH_MODRINTH", true)
-        val curseforgeEnabled = envFlag("PUBLISH_CURSEFORGE", true)
+
+        val (modrinthEnabled, curseforgeEnabled) = envChoice("PUBLISH_PLATFORM", "all", mapOf(
+            "all" to (true to true),
+            "modrinth" to (true to false),
+            "curseforge" to (false to true),
+            "github" to (false to false),
+        ))
+
+        val loaderIds = envChoice("LOADER", "all", mapOf(
+            "all" to listOf("fabric", "neoforge"),
+            "fabric" to listOf("fabric"),
+            "neoforge" to listOf("neoforge"),
+        ))
 
         if (!publishEnabled) {
             println("Publishing is disabled. Set PUBLISH_ENABLED=true to enable.")
@@ -64,25 +84,23 @@ gradle.projectsEvaluated {
             }
         }
 
-        val minecraftVersion = BuildConfig.MINECRAFT_VERSION.substringBefore('-')
-        val fabricJar = project(":fabric").tasks.named<Jar>("jar").flatMap { it.archiveFile }
-        val neoforgeJar = project(":neoforge").tasks.named<Jar>("jar").flatMap { it.archiveFile }
+        val loaders = listOf(
+            LoaderArtifact("fabric", "Fabric", loaderJar(":fabric"), listOf("fabric", "quilt")),
+            LoaderArtifact("neoforge", "NeoForge", loaderJar(":neoforge"), listOf("neoforge")),
+        ).filter { it.id in loaderIds }
 
-        fun publishArtifact(
-            loaderId: String,
-            loaderName: String,
-            jar: Provider<RegularFile>,
-            vararg modLoaderIds: String,
-        ) {
-            val platformSuffix = loaderId.replaceFirstChar(Char::uppercaseChar)
-            val artifactVersion = "mc${minecraftVersion}-${BuildConfig.MOD_VERSION}-${loaderId}"
-            val artifactDisplayName = "Koreanify ${BuildConfig.MOD_VERSION} for ${loaderName} ${BuildConfig.MINECRAFT_VERSION}"
+        val minecraftVersion = BuildConfig.MINECRAFT_VERSION.substringBefore('-')
+
+        for (loader in loaders) {
+            val platformSuffix = loader.id.replaceFirstChar(Char::uppercaseChar)
+            val artifactVersion = "mc${minecraftVersion}-${BuildConfig.MOD_VERSION}-${loader.id}"
+            val artifactDisplayName = "Koreanify ${BuildConfig.MOD_VERSION} for ${loader.displayName} ${BuildConfig.MINECRAFT_VERSION}"
 
             if (curseforgeEnabled) {
                 curseforge("curseforge${platformSuffix}") {
                     from(cfOptions)
-                    file = jar
-                    modLoaders.addAll(*modLoaderIds)
+                    file = loader.jar
+                    modLoaders.addAll(loader.modLoaderIds)
                     version = artifactVersion
                     displayName = artifactDisplayName
                 }
@@ -91,53 +109,37 @@ gradle.projectsEvaluated {
             if (modrinthEnabled) {
                 modrinth("modrinth${platformSuffix}") {
                     from(mrOptions)
-                    file = jar
-                    modLoaders.addAll(*modLoaderIds)
+                    file = loader.jar
+                    modLoaders.addAll(loader.modLoaderIds)
                     version = artifactVersion
                     displayName = artifactDisplayName
                 }
             }
         }
 
-        if (fabricEnabled) {
-            publishArtifact(
-                "fabric",
-                "Fabric",
-                fabricJar,
-                "fabric", "quilt"
-            )
-        }
-
-        if (neoforgeEnabled) {
-            publishArtifact(
-                "neoforge",
-                "NeoForge",
-                neoforgeJar,
-                "neoforge"
-            )
-        }
-
         // GitHub Release
         github {
+            val releaseVersion = "${BuildConfig.MOD_VERSION}+mc${BuildConfig.MINECRAFT_VERSION}"
+
             accessToken = projectProviders.environmentVariable("GITHUB_TOKEN")
             repository = "erudites-dev/koreanify"
             commitish = projectProviders.environmentVariable("GITHUB_SHA").orElse("main")
-            tagName = "${BuildConfig.MOD_VERSION}+mc${BuildConfig.MINECRAFT_VERSION}"
-            version = "${BuildConfig.MOD_VERSION}+mc${BuildConfig.MINECRAFT_VERSION}"
+            tagName = releaseVersion
+            version = releaseVersion
             displayName = "Koreanify ${BuildConfig.MOD_VERSION} for Minecraft ${BuildConfig.MINECRAFT_VERSION}"
 
-            val jars = listOfNotNull(
-                fabricJar.takeIf { fabricEnabled },
-                neoforgeJar.takeIf { neoforgeEnabled },
-            )
-            jars.firstOrNull()?.let { file = it }
-            jars.drop(1).forEach { additionalFiles.from(it) }
+            loaders.firstOrNull()?.let { file = it.jar }
+            loaders.drop(1).forEach { additionalFiles.from(it.jar) }
         }
     }
 
     val publishTasks = tasks.withType<PublishModTask>()
-    val fabricPublishTasks = publishTasks.matching { it.platform.name.contains("fabric", ignoreCase = true) }
-    publishTasks.matching { it.platform.name.contains("neoforge", ignoreCase = true) }.configureEach {
-        mustRunAfter(fabricPublishTasks)
+    fun publishTasksMatching(predicate: (String) -> Boolean) = publishTasks.matching { predicate(it.platform.name) }
+
+    publishTasksMatching { it.contains("neoforge", ignoreCase = true) }.configureEach {
+        mustRunAfter(publishTasksMatching { it.contains("fabric", ignoreCase = true) })
+    }
+    publishTasksMatching { it == "github" }.configureEach {
+        mustRunAfter(publishTasksMatching { it != "github" })
     }
 }

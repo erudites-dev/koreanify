@@ -1,5 +1,4 @@
-# This workflow will build a Java project with Brachyra
-# For more information see: docs/development/brachyura.md
+# Manually build the mod and publish it to Modrinth, CurseForge and GitHub
 
 name: build-release
 
@@ -24,27 +23,26 @@ on:
         required: false
         type: boolean
         default: false
-        description: 'Whether to include snapshot versions in the published artifacts'
-      fabric-artifact:
-        required: false
-        type: boolean
-        default: true
-        description: 'Whether to publish the Fabric/Quilt artifact'
-      neoforge-artifact:
-        required: false
-        type: boolean
-        default: true
-        description: 'Whether to publish the NeoForge artifact'
-      publish-modrinth:
-        required: false
-        type: boolean
-        default: true
-        description: 'Whether to publish the mod on Modrinth'
-      publish-curseforge:
-        required: false
-        type: boolean
-        default: true
-        description: 'Whether to publish the mod on CurseForge'
+        description: 'Whether to include snapshot versions in the Modrinth game version range'
+      publish-platform:
+        required: true
+        type: choice
+        default: 'all'
+        options:
+          - all
+          - modrinth
+          - curseforge
+          - github
+        description: 'Platforms to publish to (GitHub Releases is always included)'
+      loader:
+        required: true
+        type: choice
+        default: 'all'
+        options:
+          - all
+          - fabric
+          - neoforge
+        description: 'Loader artifacts to publish (fabric covers Quilt as well)'
       changelog-text:
         required: false
         type: string
@@ -82,7 +80,5 @@ jobs:
           VERSION_TYPE: ${{ inputs.version-type }}
           INCLUDE_SNAPSHOTS: ${{ inputs.include-snapshot }}
           PUBLISH_ENABLED: ${{ inputs.publish }}
-          FABRIC_ARTIFACT: ${{ inputs.fabric-artifact }}
-          NEOFORGE_ARTIFACT: ${{ inputs.neoforge-artifact }}
-          PUBLISH_MODRINTH: ${{ inputs.publish-modrinth }}
-          PUBLISH_CURSEFORGE: ${{ inputs.publish-curseforge }}
+          PUBLISH_PLATFORM: ${{ inputs.publish-platform }}
+          LOADER: ${{ inputs.loader }}
