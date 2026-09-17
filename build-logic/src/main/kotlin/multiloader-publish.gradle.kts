@@ -121,7 +121,7 @@ gradle.projectsEvaluated {
         github {
             accessToken = projectProviders.environmentVariable("GITHUB_TOKEN")
             repository = "erudites-dev/koreanify"
-            commitish = "main"
+            commitish = projectProviders.environmentVariable("GITHUB_SHA").orElse("main")
             tagName = "${BuildConfig.MOD_VERSION}+mc${BuildConfig.MINECRAFT_VERSION}"
             version = "${BuildConfig.MOD_VERSION}+mc${BuildConfig.MINECRAFT_VERSION}"
             displayName = "Koreanify ${BuildConfig.MOD_VERSION} for Minecraft ${BuildConfig.MINECRAFT_VERSION}"
