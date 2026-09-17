@@ -50,7 +50,7 @@ gradle.projectsEvaluated {
                 start = BuildConfig.MINECRAFT_VERSION_MIN
                 end = BuildConfig.MINECRAFT_PUBLISH_END
             }
-            clientRequired = true
+            client = true
             javaVersions.add(JavaVersion.toVersion(BuildConfig.JAVA_VERSION))
         }
 
