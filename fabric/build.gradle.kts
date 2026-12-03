@@ -47,9 +47,6 @@ loom {
     runs {
         named("client") {
             client()
-            configName = "Fabric/Client"
-            ideConfigGenerated(true)
-            runDir("run")
         }
     }
 }
