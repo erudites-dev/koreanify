@@ -33,18 +33,15 @@ class PreeditComposerTest {
     }
 
     @Test
-    @DisplayName("the composition is cut at the character limit")
-    void fitsCompositionToLength() {
-        assertEquals("한글", PreeditComposer.fitToLength("가나", 2, 2, 10).apply("한글"));
-        assertEquals("한", PreeditComposer.fitToLength("가나다", 3, 3, 4).apply("한글"));
-        assertEquals("", PreeditComposer.fitToLength("가나다", 3, 3, 3).apply("한글"));
-        assertEquals("", PreeditComposer.fitToLength("가나다", 0, 0, 2).apply("한글"));
+    @DisplayName("an already overflowing value leaves no room for the composition")
+    void fitsNothingIntoOverflowingValue() {
+        assertEquals("", PreeditComposer.fitToValidator("가나다", 0, 0, text -> text.length() <= 2).apply("한글"));
     }
 
     @Test
     @DisplayName("the selection about to be replaced counts as free room")
     void fitsCompositionOverSelectedLength() {
-        assertEquals("한글", PreeditComposer.fitToLength("가나다", 0, 3, 3).apply("한글"));
+        assertEquals("한글", PreeditComposer.fitToValidator("가나다", 0, 3, text -> text.length() <= 3).apply("한글"));
     }
 
     @Test

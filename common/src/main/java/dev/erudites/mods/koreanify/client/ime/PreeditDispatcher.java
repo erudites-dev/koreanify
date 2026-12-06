@@ -28,25 +28,6 @@ public final class PreeditDispatcher {
         final @Nullable PreeditEvent event,
         final String currentValue,
         final int cursorPos,
-        final int highlightPos,
-        final int maxLength,
-        final Consumer<String> inserter,
-        final @Nullable Consumer<String> responder
-    ) {
-        this.apply(
-            event,
-            currentValue,
-            cursorPos,
-            PreeditComposer.fitToLength(currentValue, cursorPos, highlightPos, maxLength),
-            inserter,
-            responder
-        );
-    }
-
-    public void apply(
-        final @Nullable PreeditEvent event,
-        final String currentValue,
-        final int cursorPos,
         final int selectCursor,
         final Predicate<String> validator,
         final Consumer<String> inserter,
@@ -80,7 +61,12 @@ public final class PreeditDispatcher {
     ) {
         switch (result) {
             case PreeditResult.Commit(String text) -> PreeditComposer.commitAndResetIme(text, inserter);
-            case PreeditResult.Cancel() -> PreeditComposer.resetIme();
+            case PreeditResult.Cancel(String restoredValue) -> {
+                PreeditComposer.resetIme();
+                if (restoredValue != null && responder != null) {
+                    responder.accept(restoredValue);
+                }
+            }
             case PreeditResult.Notify(String value) when responder != null -> responder.accept(value);
             case PreeditResult.Notify(_), PreeditResult.Unchanged() -> {}
         }

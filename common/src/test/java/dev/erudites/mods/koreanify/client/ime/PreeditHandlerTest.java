@@ -20,7 +20,7 @@ class PreeditHandlerTest {
     }
 
     private static UnaryOperator<String> roomFor(final String value, final int cursorPos, final int maxLength) {
-        return PreeditComposer.fitToLength(value, cursorPos, cursorPos, maxLength);
+        return PreeditComposer.fitToValidator(value, cursorPos, cursorPos, text -> text.length() <= maxLength);
     }
 
     @Test
@@ -69,6 +69,18 @@ class PreeditHandlerTest {
     }
 
     @Test
+    @DisplayName("cancelling a shown composition reports the plain value again")
+    void restoresValueWhenCancellingShownComposition() {
+        PreeditHandler handler = new PreeditHandler();
+        handler.handlePreedit(preedit("ㅎ"), "가", 1, roomFor("가", 1, 2));
+
+        PreeditResult result = handler.handlePreedit(preedit("하"), "가", 1, roomFor("가", 1, 1));
+
+        assertEquals(new PreeditResult.Cancel("가"), result);
+        assertEquals("", handler.composition());
+    }
+
+    @Test
     @DisplayName("only the part that fits is committed")
     void commitsWhatFits() {
         PreeditHandler handler = new PreeditHandler();
@@ -88,7 +100,7 @@ class PreeditHandlerTest {
             preedit("한"),
             "가나다",
             1,
-            PreeditComposer.fitToLength("가나다", 1, 3, 3)
+            PreeditComposer.fitToValidator("가나다", 1, 3, text -> text.length() <= 3)
         );
 
         assertInstanceOf(PreeditResult.Notify.class, result);

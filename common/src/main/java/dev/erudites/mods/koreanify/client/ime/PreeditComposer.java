@@ -1,7 +1,6 @@
 package dev.erudites.mods.koreanify.client.ime;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -22,7 +21,7 @@ public final class PreeditComposer {
         if (safeComposition.isEmpty()) {
             return new MergeResult(original, cursor);
         }
-        int safeCursor = Mth.clamp(cursor, 0, original.length());
+        int safeCursor = Math.clamp(cursor, 0, original.length());
         String merged = original.substring(0, safeCursor) + safeComposition + original.substring(safeCursor);
         return new MergeResult(merged, safeCursor + safeComposition.length());
     }
@@ -34,18 +33,6 @@ public final class PreeditComposer {
         return merge(value, cursor, composition).text().toLowerCase(Locale.ROOT);
     }
 
-    public static UnaryOperator<String> fitToLength(
-        final String baseValue,
-        final int selectionStartPos,
-        final int selectionEndPos,
-        final int maxLength
-    ) {
-        int available = availableSpace(baseValue.length(), selectionStartPos, selectionEndPos, maxLength);
-        return preedit -> preedit.length() <= available
-            ? preedit
-            : preedit.substring(0, available);
-    }
-
     public static UnaryOperator<String> fitToValidator(
         final String baseValue,
         final int selectionStartPos,
@@ -53,16 +40,6 @@ public final class PreeditComposer {
         final Predicate<String> validator
     ) {
         return preedit -> fitComposition(preedit, baseValue, selectionStartPos, selectionEndPos, validator);
-    }
-
-    private static int availableSpace(
-        final int currentLength,
-        final int selectionStartPos,
-        final int selectionEndPos,
-        final int maxLength
-    ) {
-        int selectionLength = Mth.abs(selectionStartPos - selectionEndPos);
-        return Math.max(0, maxLength - (currentLength - selectionLength));
     }
 
     private static String fitComposition(
