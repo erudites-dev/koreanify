@@ -3,8 +3,8 @@ import org.gradle.api.Project
 object BuildConfig {
     val JAVA_VERSION: Int = 25
 
-    val MINECRAFT_VERSION_RANGE: String = ">=26.1" // range: ">=26.1 <27.1"
-    val MINECRAFT_PUBLISH_END_OVERRIDE: String? = null
+    val MINECRAFT_VERSION_RANGE: String = ">=26.1 <26.3" // range: ">=26.1 <27.1"
+    val MINECRAFT_PUBLISH_END_OVERRIDE: String? = "26.2"
 
     val MINECRAFT_VERSION: String = "26.1.2"
     val NEOFORGE_VERSION: String = "26.1.2.8-beta"
@@ -13,7 +13,7 @@ object BuildConfig {
     val SODIUM_VERSION: String = "0.8.9+mc26.1.1"
 
     // https://semver.org/
-    var MOD_VERSION: String = "0.1.12"
+    var MOD_VERSION: String = "0.1.13"
 
     val MINECRAFT_VERSION_MIN: String
         get() = LOWER_BOUND.version
