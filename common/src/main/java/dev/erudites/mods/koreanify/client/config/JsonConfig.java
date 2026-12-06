@@ -55,11 +55,27 @@ public abstract class JsonConfig<T extends JsonConfig<T>> {
             if (loaded == null) {
                 loaded = (T) this;
             }
+            restoreNullFields(loaded, this);
             loaded.saveTo(configDir);
             return loaded;
         } catch (Exception e) {
             KoreanifyClientMod.LOGGER.warn("Failed to load config '{}', using defaults", this.fileName(), e);
             return (T) this;
+        }
+    }
+
+    private static void restoreNullFields(final Object loaded, final Object defaults) throws IllegalAccessException {
+        for (Field field : instanceFields(loaded.getClass())) {
+            if (field.getType().isPrimitive()) {
+                continue;
+            }
+            Object value = field.get(loaded);
+            Object defaultValue = field.get(defaults);
+            if (value == null) {
+                field.set(loaded, defaultValue);
+            } else if (isConfigCategory(field.getType())) {
+                restoreNullFields(value, defaultValue);
+            }
         }
     }
 
@@ -133,15 +149,28 @@ public abstract class JsonConfig<T extends JsonConfig<T>> {
                             handledTopKeys.add(key);
                             output.add(line);
                             return mergeCategoryBlock(i + 1, topField.getType(), value);
-                        } else if (!isCategory && matchesFieldLine(line, key)) {
+                        } else if (matchesFieldLine(line, key)) {
                             handledTopKeys.add(key);
-                            output.add(replaceValue(line, key, value));
+                            if (isCategory) {
+                                replaceWithCategoryBlock(line, key, value);
+                            } else {
+                                output.add(replaceValue(line, key, value));
+                            }
                             return i + 1;
                         }
                     } catch (IllegalAccessException _) {}
                 }
             }
             return i;
+        }
+
+        private void replaceWithCategoryBlock(final String line, final String key, final Object catObj) {
+            String indent = line.substring(0, line.length() - line.stripLeading().length());
+            StringBuilder fields = new StringBuilder();
+            appendFields(fields, catObj, indent + "  ");
+            output.add(indent + "\"" + key + "\": {");
+            output.addAll(Arrays.asList(fields.toString().stripTrailing().split("\n", -1)));
+            output.add(indent + "}" + (line.stripTrailing().endsWith(",") ? "," : ""));
         }
 
         private int mergeCategoryBlock(int i, final Class<?> catType, final Object catObj) {
