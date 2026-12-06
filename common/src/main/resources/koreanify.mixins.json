@@ -23,7 +23,8 @@
     "screens.PackSelectionScreenMixin",
     "screens.RecipeBookComponentMixin",
     "screens.SocialInteractionsPlayerListMixin",
-    "screens.WorldSelectionListMixin"
+    "screens.WorldSelectionListMixin",
+    "searchtree.FullTextSearchTreeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

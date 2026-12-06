@@ -6,6 +6,10 @@
   "koreanify.config.option.command_search_korean_only.tooltip": "When enabled, Korean/Jamo matching in tab-completion only applies if the input contains Korean characters. When disabled, substring matching is applied to all input (e.g. /mode → /gamemode).",
   "koreanify.config.option.latin_as_hangul_search": "Read Latin Keys as Hangul",
   "koreanify.config.option.latin_as_hangul_search.tooltip": "When enabled, a query typed with the IME left off is also read as the Hangul those keys would have produced (e.g. ekdl → 다이아).",
+  "koreanify.config.option.hangul_as_latin_search": "Read Hangul Keys as Latin",
+  "koreanify.config.option.hangul_as_latin_search.tooltip": "When enabled, a query typed with the IME left on is also read as the Latin letters those keys would have produced (e.g. ㅏㄷ데 → keep).",
+  "koreanify.config.option.tooltip_line_search": "Search Tooltip Lines",
+  "koreanify.config.option.tooltip_line_search.tooltip": "When enabled, Korean/Jamo matching in the creative inventory and recipe book also applies to tooltip description lines, not just item names. When disabled, it only applies to item names.",
   "koreanify.config.option.prevent_windows_fullwidth_switching": "Prevent Windows Full-Width Switching",
   "koreanify.config.option.prevent_windows_fullwidth_switching.tooltip": "When enabled, Windows IME full-width mode is immediately reverted to half-width mode."
 }

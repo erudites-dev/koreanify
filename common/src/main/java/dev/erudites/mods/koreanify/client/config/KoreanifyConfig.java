@@ -52,6 +52,13 @@ public class KoreanifyConfig extends JsonConfig<KoreanifyConfig> {
             "false: 한글 입력은 한글 그대로만 검색합니다."
         })
         public boolean hangulAsLatinSearch = true;
+
+        @Comment({
+            "아이템 툴팁 설명 줄까지 한글 검색 (크리에이티브 인벤토리, 레시피북)",
+            "true: 아이템 이름뿐 아니라 툴팁의 설명 줄에도 한글/초성 매칭을 적용합니다.",
+            "false (기본값): 아이템 이름(툴팁 첫 줄)에만 한글/초성 매칭을 적용합니다."
+        })
+        public boolean tooltipLineSearch = false;
     }
 
     @Category("입력 관련 설정 카테고리")
