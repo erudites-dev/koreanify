@@ -34,11 +34,15 @@ abstract class EditBoxMixin implements PreeditState {
     @Shadow
     private int highlightPos;
     @Shadow
+    private int textX;
+    @Shadow
     private @Nullable IMEPreeditOverlay preeditOverlay;
     @Shadow
     private @Nullable Consumer<String> responder;
     @Shadow
     protected abstract void scrollTo(int pos);
+    @Shadow
+    protected abstract void updateTextPosition();
     @Shadow
     public abstract void insertText(String input);
 
@@ -95,11 +99,13 @@ abstract class EditBoxMixin implements PreeditState {
         int previousCursor = this.cursorPos;
         int previousHighlight = this.highlightPos;
         int previousDisplay = this.displayPos;
+        int previousTextX = this.textX;
         PreeditComposer.MergeResult result = this.preeditDispatcher.merge(this.value, this.cursorPos);
         this.value = result.text();
         this.cursorPos = result.cursor();
         this.highlightPos = result.cursor();
         this.scrollTo(this.cursorPos);
+        this.updateTextPosition();
         try {
             original.call(graphics, mouseX, mouseY, delta);
         } finally {
@@ -107,6 +113,7 @@ abstract class EditBoxMixin implements PreeditState {
             this.cursorPos = previousCursor;
             this.highlightPos = previousHighlight;
             this.displayPos = previousDisplay;
+            this.textX = previousTextX;
         }
     }
 }
