@@ -59,19 +59,22 @@ abstract class MultiLineEditBoxMixin {
             original.call(graphics, mouseX, mouseY, delta);
             return;
         }
+        MultilineTextFieldAccessor field = (MultilineTextFieldAccessor) this.textField;
         String previousValue = this.textField.value();
         int previousCursor = this.textField.cursor();
+        int previousSelectCursor = field.koreanify$selectCursor();
         PreeditComposer.MergeResult result = this.preeditDispatcher.merge(previousValue, previousCursor);
-        this.textField.setValue(result.text());
-        MultilineTextFieldAccessor field = (MultilineTextFieldAccessor) this.textField;
+        field.koreanify$value(result.text());
         field.koreanify$cursor(result.cursor());
         field.koreanify$selectCursor(result.cursor());
+        field.koreanify$reflowDisplayLines();
         try {
             original.call(graphics, mouseX, mouseY, delta);
         } finally {
-            this.textField.setValue(previousValue);
+            field.koreanify$value(previousValue);
             field.koreanify$cursor(previousCursor);
-            field.koreanify$selectCursor(previousCursor);
+            field.koreanify$selectCursor(previousSelectCursor);
+            field.koreanify$reflowDisplayLines();
         }
     }
 }
