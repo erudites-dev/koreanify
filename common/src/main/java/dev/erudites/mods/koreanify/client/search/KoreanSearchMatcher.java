@@ -56,15 +56,21 @@ public final class KoreanSearchMatcher {
     @SuppressWarnings("java:S6218")
     private record CachedQuery(
         String original,
+        String text,
         char[] normalized,
         int length,
         boolean allChoseong,
-        char[] layoutJamo,
-        int layoutLength,
+        boolean exactOnly,
+        String layoutJamo,
         boolean latinAsHangul,
-        char[] layoutLatin,
+        String layoutLatin,
         boolean hangulAsLatin
     ) {}
+
+    record Target(String normalized, String choseong, String jamo, boolean hasHangul) {
+
+        private static final Target ABSENT = new Target("", "", "", false);
+    }
 
     private KoreanSearchMatcher() {}
 
@@ -113,6 +119,58 @@ public final class KoreanSearchMatcher {
         if (target == null || target.isEmpty()) {
             return false;
         }
+        CachedQuery cached = queryFor(query);
+        return matches(prepare(target, false, !cached.layoutJamo.isEmpty()), cached);
+    }
+
+    static boolean matches(final Target target, final @Nullable String query) {
+        if (query == null || query.isEmpty()) {
+            return true;
+        }
+        if (target == Target.ABSENT) {
+            return false;
+        }
+        return matches(target, queryFor(query));
+    }
+
+    private static boolean matches(final Target target, final CachedQuery cached) {
+        if (cached.length == 0) {
+            return true;
+        }
+        if (cached.length <= target.normalized.length() && matchesDirect(target, cached)) {
+            return true;
+        }
+        return matchesKeyboardLayout(target, cached) || matchesReverseLayout(target, cached);
+    }
+
+    static Target prepare(final @Nullable String text) {
+        if (text == null || text.isEmpty()) {
+            return Target.ABSENT;
+        }
+        return prepare(text, true, true);
+    }
+
+    private static Target prepare(final String text, final boolean withChoseong, final boolean withJamo) {
+        char[] normalized = new char[text.length()];
+        int length = normalizeInto(text, normalized);
+        String choseong = "";
+        if (withChoseong) {
+            char[] choseongBuf = new char[length];
+            for (int i = 0; i < length; i++) {
+                choseongBuf[i] = getChoseong(normalized[i]);
+            }
+            choseong = new String(choseongBuf);
+        }
+        boolean hasHangul = containsHangul(normalized, length);
+        String jamo = "";
+        if (withJamo && hasHangul) {
+            char[] jamoBuf = new char[length * MAX_JAMO_PER_CHAR];
+            jamo = new String(jamoBuf, 0, expandJamoInto(normalized, length, jamoBuf));
+        }
+        return new Target(new String(normalized, 0, length), choseong, jamo, hasHangul);
+    }
+
+    private static CachedQuery queryFor(final String query) {
         KoreanifyConfig.SearchConfig config = KoreanifyConfig.get().search;
         boolean latinAsHangul = config.latinAsHangulSearch;
         boolean hangulAsLatin = config.hangulAsLatinSearch;
@@ -124,26 +182,7 @@ public final class KoreanSearchMatcher {
         ) {
             cached = cacheQuery(query, latinAsHangul, hangulAsLatin);
         }
-        char[] queryBuf = cached.normalized;
-        int queryLen = cached.length;
-        if (queryLen == 0) {
-            return true;
-        }
-        // Normalize into raw char[] — avoids String allocation from toLowerCase()/replace()
-        char[] targetBuf = new char[target.length()];
-        int targetLen = normalizeInto(target, targetBuf);
-        if (queryLen <= targetLen) {
-            // Pure choseong queries use a dedicated loop that skips the three-way
-            // branching in mismatchChar — just getChoseong() + equality.
-            boolean matched = cached.allChoseong
-                ? matchesChoseongOnly(targetBuf, targetLen, queryBuf, queryLen)
-                : matchesGeneral(targetBuf, targetLen, queryBuf, queryLen);
-            if (matched) {
-                return true;
-            }
-        }
-        return matchesKeyboardLayout(targetBuf, targetLen, cached)
-            || matchesReverseLayout(targetBuf, targetLen, cached);
+        return cached;
     }
 
     private static CachedQuery cacheQuery(final String query, final boolean latinAsHangul, final boolean hangulAsLatin) {
@@ -155,57 +194,40 @@ public final class KoreanSearchMatcher {
         String reverseLayout = hangulAsLatin ? KoreanKeyboardLayout.toLatin(expandJamo(normalized, length)) : "";
         CachedQuery cached = new CachedQuery(
             query,
+            new String(normalized, 0, length),
             normalized,
             length,
             checkAllChoseong(normalized, length),
-            layoutJamo,
-            layoutLength,
+            checkExactOnly(normalized, length),
+            new String(layoutJamo, 0, layoutLength),
             latinAsHangul,
-            reverseLayout.toCharArray(),
+            reverseLayout,
             hangulAsLatin
         );
         cachedQuery = cached;
         return cached;
     }
 
+    private static boolean matchesDirect(final Target target, final CachedQuery cached) {
+        if (cached.allChoseong) {
+            return target.choseong.length() == target.normalized.length()
+                ? target.choseong.contains(cached.text)
+                : matchesChoseongOnly(target.normalized, cached.normalized, cached.length);
+        }
+        if (cached.exactOnly) {
+            return target.normalized.contains(cached.text);
+        }
+        return matchesGeneral(target.normalized, cached.normalized, cached.length);
+    }
+
     // Compares both sides as jamo, so the query typed with the ime off still matches: rksk → 가나
-    private static boolean matchesKeyboardLayout(final char[] targetBuf, final int targetLen, final CachedQuery cached) {
-        int layoutLen = cached.layoutLength;
-        if (layoutLen == 0 || !containsHangul(targetBuf, targetLen)) {
-            return false;
-        }
-        char[] jamoBuf = new char[targetLen * MAX_JAMO_PER_CHAR];
-        int jamoLen = expandJamoInto(targetBuf, targetLen, jamoBuf);
-        if (layoutLen > jamoLen) {
-            return false;
-        }
-        return containsSequence(jamoBuf, jamoLen, cached.layoutJamo, layoutLen);
+    private static boolean matchesKeyboardLayout(final Target target, final CachedQuery cached) {
+        return !cached.layoutJamo.isEmpty() && target.hasHangul && target.jamo.contains(cached.layoutJamo);
     }
 
     // The mirror case, so the query typed with the ime on still matches: ㅏㄷ데 → keep
-    private static boolean matchesReverseLayout(final char[] targetBuf, final int targetLen, final CachedQuery cached) {
-        char[] layoutLatin = cached.layoutLatin;
-        if (layoutLatin.length == 0 || layoutLatin.length > targetLen || containsHangul(targetBuf, targetLen)) {
-            return false;
-        }
-        return containsSequence(targetBuf, targetLen, layoutLatin, layoutLatin.length);
-    }
-
-    private static boolean containsSequence(final char[] haystack, final int haystackLen, final char[] needle, final int needleLen) {
-        int limit = haystackLen - needleLen;
-        for (int i = 0; i <= limit; i++) {
-            boolean found = true;
-            for (int j = 0; j < needleLen; j++) {
-                if (haystack[i + j] != needle[j]) {
-                    found = false;
-                    break;
-                }
-            }
-            if (found) {
-                return true;
-            }
-        }
-        return false;
+    private static boolean matchesReverseLayout(final Target target, final CachedQuery cached) {
+        return !cached.layoutLatin.isEmpty() && !target.hasHangul && target.normalized.contains(cached.layoutLatin);
     }
 
     private static String expandJamo(final char[] source, final int length) {
@@ -269,16 +291,16 @@ public final class KoreanSearchMatcher {
         return builder.toString();
     }
 
-    private static boolean matchesChoseongOnly(final char[] targetBuf, final int targetLen, final char[] queryBuf, final int queryLen) {
+    private static boolean matchesChoseongOnly(final String target, final char[] queryBuf, final int queryLen) {
         char queryFirst = queryBuf[0];
-        int limit = targetLen - queryLen;
+        int limit = target.length() - queryLen;
         for (int i = 0; i <= limit; i++) {
-            if (getChoseong(targetBuf[i]) != queryFirst) {
+            if (getChoseong(target.charAt(i)) != queryFirst) {
                 continue;
             }
             boolean found = true;
             for (int j = 1; j < queryLen; j++) {
-                if (getChoseong(targetBuf[i + j]) != queryBuf[j]) {
+                if (getChoseong(target.charAt(i + j)) != queryBuf[j]) {
                     found = false;
                     break;
                 }
@@ -290,16 +312,16 @@ public final class KoreanSearchMatcher {
         return false;
     }
 
-    private static boolean matchesGeneral(final char[] targetBuf, final int targetLen, final char[] queryBuf, final int queryLen) {
+    private static boolean matchesGeneral(final String target, final char[] queryBuf, final int queryLen) {
         char queryFirst = queryBuf[0];
-        int limit = targetLen - queryLen;
+        int limit = target.length() - queryLen;
         for (int i = 0; i <= limit; i++) {
-            if (mismatchChar(targetBuf[i], queryFirst)) {
+            if (mismatchChar(target.charAt(i), queryFirst)) {
                 continue;
             }
             boolean found = true;
             for (int j = 1; j < queryLen; j++) {
-                if (mismatchChar(targetBuf[i + j], queryBuf[j])) {
+                if (mismatchChar(target.charAt(i + j), queryBuf[j])) {
                     found = false;
                     break;
                 }
@@ -351,5 +373,15 @@ public final class KoreanSearchMatcher {
             }
         }
         return len > 0;
+    }
+
+    private static boolean checkExactOnly(final char[] buf, final int len) {
+        for (int i = 0; i < len; i++) {
+            char ch = buf[i];
+            if (isChoseong(ch) || (ch >= HANGUL_BASE && ch <= HANGUL_END && (ch - HANGUL_BASE) % JONGSEONG_COUNT == 0)) {
+                return false;
+            }
+        }
+        return true;
     }
 }
