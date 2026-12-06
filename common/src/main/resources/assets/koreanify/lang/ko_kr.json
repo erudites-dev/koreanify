@@ -6,6 +6,10 @@
   "koreanify.config.option.command_search_korean_only.tooltip": "활성화 시, 입력에 한글이 포함된 경우에만 한글/초성 매칭을 적용합니다. 비활성화 시, 영문 입력에도 부분 문자열 매칭을 적용합니다. (/mode → /gamemode 등)",
   "koreanify.config.option.latin_as_hangul_search": "영문 입력을 한글로 해석",
   "koreanify.config.option.latin_as_hangul_search.tooltip": "활성화 시, IME를 켜지 않고 입력한 영문도 해당 자판의 한글로 해석해 함께 검색합니다. (ekdl → 다이아)",
+  "koreanify.config.option.hangul_as_latin_search": "한글 입력을 영문으로 해석",
+  "koreanify.config.option.hangul_as_latin_search.tooltip": "활성화 시, IME를 끄지 않고 입력한 한글도 해당 자판의 영문으로 해석해 함께 검색합니다. (ㅏㄷ데 → keep)",
+  "koreanify.config.option.tooltip_line_search": "툴팁 설명 줄 검색",
+  "koreanify.config.option.tooltip_line_search.tooltip": "활성화 시, 크리에이티브 인벤토리와 레시피북에서 아이템 이름뿐 아니라 툴팁의 설명 줄에도 한글/초성 매칭을 적용합니다. 비활성화 시, 아이템 이름에만 적용합니다.",
   "koreanify.config.option.prevent_windows_fullwidth_switching": "Windows 전각 전환 방지",
   "koreanify.config.option.prevent_windows_fullwidth_switching.tooltip": "활성화 시, Windows IME가 전각 모드로 전환되면 즉시 반각 모드로 되돌립니다."
 }

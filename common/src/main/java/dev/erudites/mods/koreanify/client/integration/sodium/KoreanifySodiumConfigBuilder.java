@@ -39,6 +39,26 @@ public class KoreanifySodiumConfigBuilder implements ConfigEntryPoint {
                 )
                 .setStorageHandler(KoreanifyConfig::save)
             )
+            .addOption(builder.createBooleanOption(KoreanifyClientMod.id("hangul_as_latin_search"))
+                .setName(Component.translatable("koreanify.config.option.hangul_as_latin_search"))
+                .setTooltip(Component.translatable("koreanify.config.option.hangul_as_latin_search.tooltip"))
+                .setDefaultValue(true)
+                .setBinding(
+                    value -> KoreanifyConfig.get().search.hangulAsLatinSearch = value,
+                    () -> KoreanifyConfig.get().search.hangulAsLatinSearch
+                )
+                .setStorageHandler(KoreanifyConfig::save)
+            )
+            .addOption(builder.createBooleanOption(KoreanifyClientMod.id("tooltip_line_search"))
+                .setName(Component.translatable("koreanify.config.option.tooltip_line_search"))
+                .setTooltip(Component.translatable("koreanify.config.option.tooltip_line_search.tooltip"))
+                .setDefaultValue(false)
+                .setBinding(
+                    value -> KoreanifyConfig.get().search.tooltipLineSearch = value,
+                    () -> KoreanifyConfig.get().search.tooltipLineSearch
+                )
+                .setStorageHandler(KoreanifyConfig::save)
+            )
         );
         options.addPage(builder.createOptionPage()
             .setName(Component.translatable("koreanify.config.page.input"))
