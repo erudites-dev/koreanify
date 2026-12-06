@@ -73,7 +73,7 @@ abstract class EditBoxMixin implements PreeditState {
             this.value,
             this.cursorPos,
             this.highlightPos,
-            this.maxLength,
+            mergedText -> mergedText.length() <= this.maxLength,
             this::insertText,
             this.responder
         );

@@ -31,7 +31,9 @@ public final class PreeditHandler {
         String fittedPreedit = fit.apply(fullPreedit);
         if (fittedPreedit.isEmpty()) {
             this.composition = "";
-            return PreeditResult.CANCEL;
+            return prevComposition.isEmpty()
+                ? PreeditResult.CANCEL
+                : new PreeditResult.Cancel(currentValue);
         }
         if (fittedPreedit.length() < fullPreedit.length()) {
             this.composition = "";
