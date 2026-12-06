@@ -88,7 +88,40 @@ class KoreanSearchMatcherTest {
         assertTrue(KoreanSearchMatcher.matches("다이아몬드", ""));
         assertTrue(KoreanSearchMatcher.matches("다이아몬드", null));
         assertFalse(KoreanSearchMatcher.matches("", "다"));
-        assertFalse(KoreanSearchMatcher.matches(null, "다"));
+        assertFalse(KoreanSearchMatcher.matches((String) null, "다"));
+    }
+
+    @Test
+    @DisplayName("a target of only spaces matches only a query of only spaces")
+    void handlesBlankTarget() {
+        assertTrue(KoreanSearchMatcher.matches("  ", " "));
+        assertFalse(KoreanSearchMatcher.matches("  ", "다"));
+        assertFalse(KoreanSearchMatcher.matches("", " "));
+    }
+
+    @Test
+    @DisplayName("queries made only of complete syllables or latin match exactly")
+    void matchesExactQueries() {
+        assertTrue(KoreanSearchMatcher.matches("철 곡괭이", "철곡"));
+        assertFalse(KoreanSearchMatcher.matches("철 곡괭이", "철국"));
+        assertTrue(KoreanSearchMatcher.matches("Iron Pickaxe", "npick"));
+        assertFalse(KoreanSearchMatcher.matches("한그릇", "한글"));
+    }
+
+    @Test
+    @DisplayName("a prepared target answers every kind of query like the plain one")
+    void preparedTargetMatchesLikePlain() {
+        KoreanSearchMatcher.Target diamond = KoreanSearchMatcher.prepare("다이아몬드");
+        KoreanSearchMatcher.Target keep = KoreanSearchMatcher.prepare("keepInventory");
+
+        assertTrue(KoreanSearchMatcher.matches(diamond, "ㄷㅇㅇ"));
+        assertTrue(KoreanSearchMatcher.matches(diamond, "다이ㅇ"));
+        assertTrue(KoreanSearchMatcher.matches(diamond, "몬드"));
+        assertTrue(KoreanSearchMatcher.matches(diamond, "ekdl"));
+        assertFalse(KoreanSearchMatcher.matches(diamond, "ㅏㄷ데"));
+        assertTrue(KoreanSearchMatcher.matches(keep, "ㅏㄷ데"));
+        assertFalse(KoreanSearchMatcher.matches(keep, "ekdl"));
+        assertFalse(KoreanSearchMatcher.matches(KoreanSearchMatcher.prepare(null), "다"));
     }
 
     @Test
