@@ -10,6 +10,9 @@ import java.util.function.Consumer;
 @Mixin(MultilineTextField.class)
 interface MultilineTextFieldAccessor {
 
+    @Accessor("value")
+    void koreanify$value(String value);
+
     @Accessor("cursor")
     void koreanify$cursor(int cursor);
 
@@ -24,4 +27,7 @@ interface MultilineTextFieldAccessor {
 
     @Invoker("overflowsLineLimit")
     boolean koreanify$overflowsLineLimit(String newValue);
+
+    @Invoker("reflowDisplayLines")
+    void koreanify$reflowDisplayLines();
 }
