@@ -13,7 +13,7 @@ object BuildConfig {
     val SODIUM_VERSION: String = "0.9.4+mc26.4"
 
     // https://semver.org/
-    var MOD_VERSION: String = "0.2.2"
+    var MOD_VERSION: String = "0.3.0"
 
     val MINECRAFT_VERSION_MIN: String
         get() = LOWER_BOUND.version
