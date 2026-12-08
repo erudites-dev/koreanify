@@ -10,7 +10,7 @@ object BuildConfig {
     val NEOFORGE_VERSION: String = "26.4.0.0-beta"
     val FABRIC_LOADER_VERSION: String = "0.19.5"
 
-    val SODIUM_VERSION: String = "0.9.2+mc26.3"
+    val SODIUM_VERSION: String = "0.9.4+mc26.4"
 
     // https://semver.org/
     var MOD_VERSION: String = "0.2.2"
