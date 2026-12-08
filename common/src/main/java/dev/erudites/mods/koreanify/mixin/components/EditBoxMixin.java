@@ -44,6 +44,8 @@ abstract class EditBoxMixin implements PreeditState {
     @Shadow
     protected abstract void updateTextPosition();
     @Shadow
+    protected abstract boolean canChangeValueTo(String newValue);
+    @Shadow
     public abstract void insertText(String input);
 
     @Unique
@@ -77,7 +79,7 @@ abstract class EditBoxMixin implements PreeditState {
             this.value,
             this.cursorPos,
             this.highlightPos,
-            mergedText -> mergedText.length() <= this.maxLength,
+            mergedText -> mergedText.length() <= this.maxLength && this.canChangeValueTo(mergedText),
             this::insertText,
             this.responder
         );
@@ -86,13 +88,10 @@ abstract class EditBoxMixin implements PreeditState {
     @WrapMethod(method = "extractWidgetRenderState")
     private void koreanify$wrapExtractWidgetRenderState(
         final GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final float delta,
         Operation<Void> original
     ) {
         if (this.preeditDispatcher.composition().isEmpty()) {
-            original.call(graphics, mouseX, mouseY, delta);
+            original.call(graphics);
             return;
         }
         String previousValue = this.value;
@@ -107,7 +106,7 @@ abstract class EditBoxMixin implements PreeditState {
         this.scrollTo(this.cursorPos);
         this.updateTextPosition();
         try {
-            original.call(graphics, mouseX, mouseY, delta);
+            original.call(graphics);
         } finally {
             this.value = previousValue;
             this.cursorPos = previousCursor;

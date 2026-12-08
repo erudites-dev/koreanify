@@ -39,13 +39,10 @@ abstract class IMEPreeditOverlayMixin implements PreeditOverlayState {
     @WrapMethod(method = "extractRenderState")
     private void koreanify$anchorOverlayToComposition(
         final GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final float delta,
         Operation<Void> original
     ) {
         if (!this.inlined) {
-            original.call(graphics, mouseX, mouseY, delta);
+            original.call(graphics);
             return;
         }
         Minecraft.getInstance().textInputManager().setTextInputArea(

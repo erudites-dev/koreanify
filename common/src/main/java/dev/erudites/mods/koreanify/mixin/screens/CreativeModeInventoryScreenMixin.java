@@ -5,15 +5,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.erudites.mods.koreanify.client.search.ComposedSearch;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -22,17 +18,6 @@ abstract class CreativeModeInventoryScreenMixin {
 
     @Shadow
     private EditBox searchBox;
-    @Shadow
-    private boolean ignoreTextInput;
-    @Shadow
-    protected abstract void refreshSearchResults();
-
-    @Inject(method = "preeditUpdated", at = @At("RETURN"))
-    private void koreanify$preeditUpdated(final @Nullable PreeditEvent event, CallbackInfoReturnable<Boolean> cir) {
-        if (ComposedSearch.shouldRefresh(this.ignoreTextInput, this.searchBox)) {
-            this.refreshSearchResults();
-        }
-    }
 
     @WrapOperation(
         method = "refreshSearchResults",

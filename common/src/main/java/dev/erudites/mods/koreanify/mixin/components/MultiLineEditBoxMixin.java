@@ -50,13 +50,10 @@ abstract class MultiLineEditBoxMixin {
     @WrapMethod(method = "extractContents")
     private void koreanify$wrapExtractContents(
         final GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final float delta,
         Operation<Void> original
     ) {
         if (this.preeditDispatcher.composition().isEmpty()) {
-            original.call(graphics, mouseX, mouseY, delta);
+            original.call(graphics);
             return;
         }
         MultilineTextFieldAccessor field = (MultilineTextFieldAccessor) this.textField;
@@ -69,7 +66,7 @@ abstract class MultiLineEditBoxMixin {
         field.koreanify$selectCursor(result.cursor());
         field.koreanify$reflowDisplayLines();
         try {
-            original.call(graphics, mouseX, mouseY, delta);
+            original.call(graphics);
         } finally {
             field.koreanify$value(previousValue);
             field.koreanify$cursor(previousCursor);

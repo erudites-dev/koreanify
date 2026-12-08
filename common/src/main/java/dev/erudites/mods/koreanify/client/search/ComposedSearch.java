@@ -9,10 +9,6 @@ public final class ComposedSearch {
 
     private ComposedSearch() {}
 
-    public static boolean shouldRefresh(final boolean ignoreTextInput, final @Nullable EditBox searchBox) {
-        return !ignoreTextInput && searchBox != null && searchBox.isVisible();
-    }
-
     public static boolean composing(final @Nullable EditBox searchBox) {
         return !composition(searchBox).isEmpty();
     }
