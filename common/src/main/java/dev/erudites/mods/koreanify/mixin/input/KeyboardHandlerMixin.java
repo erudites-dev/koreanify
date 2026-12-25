@@ -1,5 +1,6 @@
 package dev.erudites.mods.koreanify.mixin.input;
 
+import dev.erudites.mods.koreanify.client.debug.DebugLog;
 import dev.erudites.mods.koreanify.client.ime.WindowsImeShapeEnforcer;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
@@ -17,6 +18,16 @@ abstract class KeyboardHandlerMixin {
 
     @Unique
     private boolean composing;
+
+    @Inject(method = "textInput", at = @At("HEAD"))
+    private void koreanify$logTextInput(final long handle, final String text, CallbackInfo ci) {
+        DebugLog.textInput(text);
+    }
+
+    @Inject(method = "textEditing", at = @At("HEAD"))
+    private void koreanify$logTextEditing(final long handle, final @Nullable PreeditEvent event, CallbackInfo ci) {
+        DebugLog.textEditing(event);
+    }
 
     // Catches a full-width char committed outside composition (e.g. a full-width space).
     @Inject(method = "charTyped", at = @At("TAIL"))
