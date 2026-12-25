@@ -16,6 +16,35 @@ body:
         Input problems are very hard to reproduce from text alone. **A short screen recording is by far the most useful
         thing you can attach.**\
         입력 문제는 글만으로는 재현이 매우 어렵습니다. **짧은 화면 녹화 영상이 가장 큰 도움이 됩니다.**
+
+        ## How to capture a debug log / 디버그 로그 남기는 방법
+
+        Koreanify logs almost nothing by default. For input problems, please turn on debug logging and reproduce the bug once.\
+        Koreanify는 기본적으로 로그를 거의 남기지 않습니다. 입력 문제라면 디버그 로그를 켜고 문제를 한 번 재현해 주세요.
+
+        1. Close the game and open the **JVM arguments** (Java arguments) field in your launcher's settings for this installation or instance.
+           In the official launcher: Installations → Edit → More Options → JVM Arguments.\
+           게임을 종료하고, 런처의 설치 설정 또는 인스턴스 설정에서 **JVM 인수**(Java 인수) 입력란을 엽니다.
+           공식 런처: 설치 설정 → 편집 → 추가 옵션 → JVM 인수
+        2. Keep the existing arguments, add a space at the end, then add this:\
+           기존 인수는 지우지 말고, 맨 뒤에 한 칸 띄운 다음 아래 내용을 추가합니다.
+           ```
+           -Dkoreanify.debug=true
+           ```
+        3. Start the game, reproduce the bug, then close the game.\
+           게임을 실행해 문제를 재현한 뒤 종료합니다.
+        4. Open `logs/latest.log` in the game folder (`.minecraft`, or the instance folder in other launchers) and check that it contains
+           `[debug] Debug logging enabled`. If it does not, the argument was not applied or your Koreanify version does not support it yet.\
+           게임 폴더(`.minecraft`, 다른 런처는 해당 인스턴스 폴더)의 `logs/latest.log`를 열어 `[debug] Debug logging enabled`가 있는지 확인합니다.
+           없다면 인수가 적용되지 않았거나, 아직 이 기능을 지원하지 않는 Koreanify 버전입니다.
+        5. Attach the file to "Log File" below, then remove the argument.\
+           아래 "로그 파일" 항목에 파일을 첨부하고, 추가했던 인수는 지웁니다.
+
+        > **Korean text you type is written to the debug log.** English letters, digits and ASCII symbols typed into text boxes are masked as `*`
+        > in these debug lines, but the rest of `latest.log` (such as chat) is not. Do not type anything private while reproducing the bug,
+        > and check the file before uploading.\
+        > **입력한 한글은 디버그 로그에 그대로 기록됩니다.** 입력창에 친 영문, 숫자, 기호는 디버그 줄에서 `*`로 가려지지만,
+        > 채팅 등 `latest.log`의 나머지 내용은 가려지지 않습니다. 재현 중에는 개인 정보를 입력하지 말고, 올리기 전에 파일을 확인해 주세요.
   - type: checkboxes
     id: preflight
     attributes:
@@ -169,7 +198,9 @@ body:
     attributes:
       label: "Log File / 로그 파일"
       description: |-
-        Optional, but helpful for crashes and startup problems. You can find `latest.log` in `.minecraft/logs`.\
-        선택 사항이지만 크래시나 게임 실행 문제에는 큰 도움이 됩니다. `.minecraft/logs` 폴더의 `latest.log` 파일입니다.
+        **Strongly recommended for input problems:** attach a `latest.log` captured with `-Dkoreanify.debug=true`, following the steps at the top of this form.
+        For crashes and startup problems, a normal `latest.log` is enough.\
+        **입력 문제라면 강력히 권장합니다.** 이 양식 맨 위의 안내에 따라 `-Dkoreanify.debug=true`를 켜고 남긴 `latest.log`를 첨부해 주세요.
+        크래시나 게임 실행 문제는 일반 `latest.log`로도 충분합니다.
       placeholder: >-
         Drag-and-drop the log file here. / 로그 파일을 여기에 끌어다 놓으세요.
