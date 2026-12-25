@@ -1,5 +1,6 @@
 package dev.erudites.mods.koreanify.client.ime;
 
+import dev.erudites.mods.koreanify.client.debug.DebugLog;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -71,6 +72,7 @@ public final class PreeditComposer {
     }
 
     public static void resetIme() {
+        DebugLog.imeReset();
         GLFW.glfwResetPreeditText(Minecraft.getInstance().getWindow().handle());
     }
 }

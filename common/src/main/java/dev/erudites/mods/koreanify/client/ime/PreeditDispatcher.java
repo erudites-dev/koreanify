@@ -1,5 +1,6 @@
 package dev.erudites.mods.koreanify.client.ime;
 
+import dev.erudites.mods.koreanify.client.debug.DebugLog;
 import net.minecraft.client.input.PreeditEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -59,6 +60,7 @@ public final class PreeditDispatcher {
         final Consumer<String> inserter,
         final @Nullable Consumer<String> responder
     ) {
+        DebugLog.preeditResult(result);
         switch (result) {
             case PreeditResult.Commit(String text) -> PreeditComposer.commitAndResetIme(text, inserter);
             case PreeditResult.Cancel(String restoredValue) -> {

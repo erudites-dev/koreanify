@@ -3,6 +3,7 @@ package dev.erudites.mods.koreanify.client.ime;
 import com.mojang.blaze3d.platform.Window;
 import dev.erudites.mods.koreanify.client.KoreanifyClientMod;
 import dev.erudites.mods.koreanify.client.config.KoreanifyConfig;
+import dev.erudites.mods.koreanify.client.debug.DebugLog;
 import net.minecraft.util.Util;
 import org.lwjgl.glfw.GLFWNativeWin32;
 
@@ -41,11 +42,13 @@ public final class WindowsImeShapeEnforcer {
     private static void forceHalfwidth(final Window window) throws Throwable {
         long hwnd = GLFWNativeWin32.glfwGetWin32Window(window.handle());
         if (hwnd == 0L) {
+            DebugLog.imeUnavailable(window, "no window handle");
             return;
         }
         MemorySegment windowHandle = MemorySegment.ofAddress(hwnd);
         MemorySegment inputContext = (MemorySegment) Imm32.GET_CONTEXT.invokeExact(windowHandle);
         if (inputContext.address() == 0L) {
+            DebugLog.imeUnavailable(window, "no input context");
             return;
         }
         try (Arena arena = Arena.ofConfined()) {
@@ -53,6 +56,7 @@ public final class WindowsImeShapeEnforcer {
             MemorySegment sentence = arena.allocate(JAVA_INT);
             int read = (int) Imm32.GET_CONVERSION_STATUS.invokeExact(inputContext, conversion, sentence);
             int conversionValue = conversion.get(JAVA_INT, 0);
+            DebugLog.imeConversionStatus(read != 0, conversionValue);
             if (read != 0 && (conversionValue & IME_CMODE_FULLSHAPE) != 0) {
                 int halfwidth = conversionValue & ~IME_CMODE_FULLSHAPE;
                 int sentenceValue = sentence.get(JAVA_INT, 0);

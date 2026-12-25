@@ -1,6 +1,7 @@
 package dev.erudites.mods.koreanify.client;
 
 import dev.erudites.mods.koreanify.client.config.KoreanifyConfig;
+import dev.erudites.mods.koreanify.client.debug.DebugLog;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,7 @@ public final class KoreanifyClientMod {
 
     public static void initializeConfig(final Path configDir) {
         KoreanifyConfig.initialize(configDir);
+        DebugLog.environment();
     }
 
     public static Identifier id(final String path) {
