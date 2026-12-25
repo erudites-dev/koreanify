@@ -13,6 +13,7 @@
     "components.MultiLineEditBoxMixin",
     "components.MultilineTextFieldAccessor",
     "input.KeyboardHandlerMixin",
+    "input.TextInputManagerMixin",
     "screens.AbstractGameRulesScreenRuleListMixin",
     "screens.CreateBuffetWorldScreenBiomeListEntryAccessor",
     "screens.CreateBuffetWorldScreenBiomeListMixin",
