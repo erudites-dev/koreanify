@@ -7,7 +7,7 @@ issueTrackerURL="https://github.com/erudites-dev/koreanify/issues"
 modId="koreanify"
 displayName="Koreanify"
 version="${version}"
-logoFile= "assets/koreanify/icon.png"
+iconFile="assets/koreanify/icon.png"
 authors="shihyeon, apersomany"
 description='''
 Improves Korean chat and IME compatibility as a client-side utility.
