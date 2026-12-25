@@ -3,8 +3,8 @@ import org.gradle.api.Project
 object BuildConfig {
     val JAVA_VERSION: Int = 25
 
-    val MINECRAFT_VERSION_RANGE: String = ">=26.3" // range: ">=26.1 <27.1"
-    val MINECRAFT_PUBLISH_END_OVERRIDE: String? = null
+    val MINECRAFT_VERSION_RANGE: String = ">=26.3 <26.4" // range: ">=26.1 <27.1"
+    val MINECRAFT_PUBLISH_END_OVERRIDE: String? = "26.3"
 
     val MINECRAFT_VERSION: String = "26.3"
     val NEOFORGE_VERSION: String = "26.3.0.1-beta"
